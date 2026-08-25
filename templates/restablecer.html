@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Restablecer contraseña{% endblock %}
+{% block content %}
+<div class="max-w-sm mx-auto px-5 py-16">
+  <h1 class="font-display font-800 text-3xl mb-6">Elegí una contraseña nueva</h1>
+  <form method="post" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="password" name="password" placeholder="Contraseña nueva" required minlength="4" class="w-full border border-sky-100 rounded-xl px-4 py-3">
+    <button class="w-full bg-sky-700 hover:bg-sky-800 text-white font-600 py-3 rounded-full">Guardar contraseña</button>
+  </form>
+</div>
+{% endblock %}

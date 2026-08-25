@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Mis direcciones{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Mis direcciones de entrega</h1>
+
+  <form method="post" class="border border-sky-100 rounded-2xl p-5 space-y-3 mb-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="etiqueta" placeholder="Nombre (ej: Local principal, Depósito)" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="text" name="direccion" placeholder="Dirección completa" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="text" name="notas" placeholder="Notas para la entrega (opcional)" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <button class="bg-sky-700 hover:bg-sky-800 text-white font-600 px-5 py-2.5 rounded-full">Agregar dirección</button>
+  </form>
+
+  {% if direcciones %}
+  <div class="space-y-3">
+    {% for d in direcciones %}
+    <div class="flex items-start justify-between gap-3 border border-sky-100 rounded-xl p-4">
+      <div>
+        <p class="font-700">{{ d.etiqueta }}</p>
+        <p class="text-sm text-ink/60">{{ d.direccion }}</p>
+        {% if d.notas %}<p class="text-xs text-ink/40">{{ d.notas }}</p>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('eliminar_direccion', address_id=d.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="text-xs text-red-500 font-600">Eliminar</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-sm text-ink/50">Todavía no cargaste ninguna dirección.</p>
+  {% endif %}
+</div>
+{% endblock %}

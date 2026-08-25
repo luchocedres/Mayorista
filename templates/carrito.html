@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Tu pedido{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Tu pedido</h1>
+  {% if items %}
+  <div class="space-y-4">
+    {% for it in items %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border border-sky-100 rounded-2xl p-4">
+      <div>
+        <p class="font-700">{{ it.product.nombre }}</p>
+        <p class="text-xs text-ink/50">{{ it.product.unidad_venta }}{% if it.precio_unitario %} · ${{ '{:,.0f}'.format(it.precio_unitario) }} c/u{% endif %}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <form method="post" action="{{ url_for('actualizar_carrito', product_id=it.product.id) }}" class="flex items-center gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="number" name="cantidad" value="{{ it.cantidad }}" min="0" class="w-16 border border-sky-100 rounded-lg px-2 py-1.5 text-sm">
+          <button class="text-sky-700 text-sm font-600">Actualizar</button>
+        </form>
+        <form method="post" action="{{ url_for('quitar_carrito', product_id=it.product.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="text-red-500 text-sm">Quitar</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="flex items-center justify-between mt-6 max-w-xs ml-auto">
+    <span class="font-600 text-ink/70">Subtotal estimado</span>
+    <span class="font-display font-800 text-xl">${{ '{:,.0f}'.format(subtotal) }}</span>
+  </div>
+  {% if pedido_minimo and subtotal < pedido_minimo %}
+  <p class="text-sm text-amber-600 mt-2 text-right">El pedido mínimo es ${{ '{:,.0f}'.format(pedido_minimo) }}. Te faltan ${{ '{:,.0f}'.format(pedido_minimo - subtotal) }}.</p>
+  {% else %}
+  <a href="{{ url_for('checkout') }}" class="inline-block mt-6 bg-wa hover:bg-wa-dark text-white font-600 px-6 py-3.5 rounded-full">Confirmar pedido</a>
+  {% endif %}
+  {% else %}
+  <p class="text-ink/60">Todavía no agregaste productos. <a href="{{ url_for('catalogo') }}" class="text-sky-700 font-600">Ver catálogo</a></p>
+  {% endif %}
+</div>
+{% endblock %}

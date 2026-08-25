@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Admin · Empleados{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Panel de administración</h1>
+  {% include '_admin_nav.html' %}
+
+  <p class="text-sm text-ink/60 mb-6">Un empleado puede ver el resumen y gestionar pedidos (cambiar estado, agregar/quitar productos, exportar, generar remitos), pero no puede tocar productos, precios, marcas ni clientes.</p>
+
+  <form method="post" class="border border-sky-100 rounded-2xl p-5 mb-10 space-y-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="font-700">Agregar empleado</h2>
+    <input type="text" name="contacto_nombre" placeholder="Nombre del empleado" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="email" name="email" placeholder="Email" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="password" name="password" placeholder="Contraseña" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <button class="bg-sky-700 hover:bg-sky-800 text-white font-600 px-5 py-2.5 rounded-full">Agregar</button>
+  </form>
+
+  <div class="space-y-2">
+    {% for e in empleados %}
+    <div class="flex items-center justify-between border border-sky-100 rounded-xl p-3">
+      <div>
+        <p class="font-600">{{ e.contacto_nombre }}</p>
+        <p class="text-xs text-ink/50">{{ e.email }}</p>
+      </div>
+      <form method="post" action="{{ url_for('admin_toggle_empleado', user_id=e.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="text-xs font-600 px-3 py-1.5 rounded-full {{ 'bg-sky-100 text-sky-700' if e.activo else 'bg-red-50 text-red-500' }}">{{ 'Activo' if e.activo else 'Desactivado' }}</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="text-sm text-ink/50">Todavía no agregaste empleados.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

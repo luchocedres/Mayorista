@@ -1,0 +1,14 @@
+<nav class="flex flex-wrap gap-3 mb-10 text-sm font-600">
+  <a href="{{ url_for('admin_dashboard') }}" class="{{ 'bg-sky-700 text-white' if request.endpoint=='admin_dashboard' else 'border border-sky-100 hover:bg-sky-50' }} px-4 py-2 rounded-full">Resumen</a>
+  <a href="{{ url_for('admin_pedidos') }}" class="relative {{ 'bg-sky-700 text-white' if request.endpoint=='admin_pedidos' else 'border border-sky-100 hover:bg-sky-50' }} px-4 py-2 rounded-full">
+    Pedidos
+    {% if pendientes_admin %}<span class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-700 w-4 h-4 rounded-full flex items-center justify-center">{{ pendientes_admin }}</span>{% endif %}
+  </a>
+  {% if current_user.is_admin %}
+  <a href="{{ url_for('admin_productos') }}" class="{{ 'bg-sky-700 text-white' if request.endpoint in ['admin_productos','admin_editar_producto'] else 'border border-sky-100 hover:bg-sky-50' }} px-4 py-2 rounded-full">Productos</a>
+  <a href="{{ url_for('admin_marcas') }}" class="{{ 'bg-sky-700 text-white' if request.endpoint=='admin_marcas' else 'border border-sky-100 hover:bg-sky-50' }} px-4 py-2 rounded-full">Marcas</a>
+  <a href="{{ url_for('admin_clientes') }}" class="{{ 'bg-sky-700 text-white' if request.endpoint in ['admin_clientes','admin_cliente_detalle'] else 'border border-sky-100 hover:bg-sky-50' }} px-4 py-2 rounded-full">Clientes</a>
+  <a href="{{ url_for('admin_empleados') }}" class="{{ 'bg-sky-700 text-white' if request.endpoint=='admin_empleados' else 'border border-sky-100 hover:bg-sky-50' }} px-4 py-2 rounded-full">Empleados</a>
+  <a href="{{ url_for('admin_config') }}" class="{{ 'bg-sky-700 text-white' if request.endpoint=='admin_config' else 'border border-sky-100 hover:bg-sky-50' }} px-4 py-2 rounded-full">Configuración</a>
+  {% endif %}
+</nav>

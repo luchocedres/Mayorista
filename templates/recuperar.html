@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Recuperar contraseña{% endblock %}
+{% block content %}
+<div class="max-w-sm mx-auto px-5 py-16">
+  <h1 class="font-display font-800 text-3xl mb-6">Recuperar contraseña</h1>
+  <form method="post" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="email" name="email" placeholder="Tu email" required class="w-full border border-sky-100 rounded-xl px-4 py-3">
+    <button class="w-full bg-sky-700 hover:bg-sky-800 text-white font-600 py-3 rounded-full">Enviar link de recuperación</button>
+  </form>
+
+  {% if link_reset %}
+  <div class="mt-6 border border-sky-100 rounded-xl p-4 text-sm bg-sky-50">
+    <p class="font-600 mb-1">Nota para desarrollo:</p>
+    <p class="text-ink/60 mb-2">Todavía no hay un servidor de email configurado, así que por ahora el link aparece acá abajo. En producción esto se manda por email y esta caja se saca.</p>
+    <a href="{{ link_reset }}" class="text-sky-700 font-600 break-all">{{ link_reset }}</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

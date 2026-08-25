@@ -1,0 +1,61 @@
+<div class="border border-sky-100 rounded-2xl p-5 flex flex-col relative">
+  {% if current_user.is_authenticated and not current_user.is_admin and not current_user.is_staff %}
+  <form method="post" action="{{ url_for('toggle_favorito', product_id=p.id) }}" class="absolute top-4 right-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="text-lg {{ 'text-amber-400' if p.id in favoritos_ids else 'text-ink/20' }}" title="Favorito">★</button>
+  </form>
+  {% endif %}
+  {% if p.imagen_url %}
+  <img src="{{ p.imagen_url }}" alt="{{ p.nombre }}" class="w-full h-32 object-cover rounded-xl mb-3">
+  {% endif %}
+  <div class="flex items-start gap-2 pr-6">
+    <h3 class="font-700">{{ p.nombre }}</h3>
+  </div>
+  <div class="flex flex-wrap gap-1.5 mt-1.5">
+    {% if p.en_oferta %}<span class="text-[10px] bg-red-50 text-red-600 font-700 px-2 py-1 rounded-full">Oferta</span>{% endif %}
+    {% if p.destacado %}<span class="text-[10px] bg-sky-50 text-sky-700 font-700 px-2 py-1 rounded-full">Destacado</span>{% endif %}
+    {% if p.stock_estado == 'a_consultar' %}
+    <span class="text-[10px] bg-amber-50 text-amber-600 font-600 px-2 py-1 rounded-full">A consultar</span>
+    {% elif p.stock_estado == 'sin_stock' %}
+    <span class="text-[10px] bg-red-50 text-red-500 font-600 px-2 py-1 rounded-full">Sin stock</span>
+    {% else %}
+    <span class="text-[10px] bg-sky-50 text-sky-700 font-600 px-2 py-1 rounded-full">Disponible</span>
+    {% endif %}
+  </div>
+  <p class="text-sm text-ink/60 mt-2 flex-1">{{ p.descripcion }}</p>
+  <p class="text-xs text-sky-700 font-600 mt-2">{{ p.unidad_venta }}</p>
+
+  <div class="flex items-center justify-between mt-2">
+    <div>
+      {% if p.en_oferta %}
+      <span class="text-xs text-ink/40 line-through">${{ '{:,.0f}'.format(p.precio) }}</span>
+      <span class="font-display font-800 text-lg text-red-600 block">${{ '{:,.0f}'.format(p.precio_oferta) }}</span>
+      {% elif p.precio %}
+      <span class="font-display font-800 text-lg">${{ '{:,.0f}'.format(p.precio) }}</span>
+      {% else %}
+      <span class="text-sm text-ink/50">Precio a consultar</span>
+      {% endif %}
+    </div>
+    {% if p.cantidad_minima and p.cantidad_minima > 1 %}
+    <span class="text-[11px] text-ink/40">Mín. {{ p.cantidad_minima }}</span>
+    {% endif %}
+  </div>
+
+  {% if p.price_tiers %}
+  <div class="text-[11px] text-ink/50 mt-1.5 space-y-0.5">
+    {% for tier in p.price_tiers %}
+    <p>Desde {{ tier.cantidad_desde }} u.: <span class="font-600 text-sky-700">${{ '{:,.0f}'.format(tier.precio) }}</span> c/u</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if p.stock_estado != 'sin_stock' %}
+  <form method="post" action="{{ url_for('agregar_carrito', product_id=p.id) }}" class="flex items-center gap-2 mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="number" name="cantidad" value="{{ p.cantidad_minima or 1 }}" min="{{ p.cantidad_minima or 1 }}" class="w-16 border border-sky-100 rounded-lg px-2 py-1.5 text-sm">
+    <button class="flex-1 bg-sky-700 hover:bg-sky-800 text-white text-sm font-600 py-2 rounded-full">Agregar al pedido</button>
+  </form>
+  {% else %}
+  <p class="text-sm text-red-500 mt-4">Sin stock por ahora</p>
+  {% endif %}
+</div>

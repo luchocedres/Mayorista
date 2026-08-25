@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Mi cuenta{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Mi cuenta</h1>
+
+  <form method="post" class="border border-sky-100 rounded-2xl p-5 space-y-3 mb-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="accion" value="datos">
+    <h2 class="font-700">Datos del comercio</h2>
+    <input type="text" name="nombre_comercio" value="{{ current_user.nombre_comercio }}" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="text" name="contacto_nombre" value="{{ current_user.contacto_nombre }}" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="text" name="telefono" value="{{ current_user.telefono or '' }}" placeholder="Teléfono" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="text" name="localidad" value="{{ current_user.localidad or '' }}" placeholder="Localidad" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <p class="text-xs text-ink/40">Email: {{ current_user.email }} (no se puede cambiar desde acá)</p>
+    <button class="bg-sky-700 hover:bg-sky-800 text-white font-600 px-5 py-2.5 rounded-full">Guardar datos</button>
+  </form>
+
+  <form method="post" class="border border-sky-100 rounded-2xl p-5 space-y-3 mb-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="accion" value="password">
+    <h2 class="font-700">Cambiar contraseña</h2>
+    <input type="password" name="password_actual" placeholder="Contraseña actual" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="password" name="password_nueva" placeholder="Contraseña nueva" required minlength="4" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <button class="bg-sky-700 hover:bg-sky-800 text-white font-600 px-5 py-2.5 rounded-full">Cambiar contraseña</button>
+  </form>
+
+  <a href="{{ url_for('mis_direcciones') }}" class="text-sky-700 font-600 text-sm">Gestionar mis direcciones de entrega &rarr;</a>
+</div>
+{% endblock %}

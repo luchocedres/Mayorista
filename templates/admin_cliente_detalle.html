@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ cliente.nombre_comercio }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-5 sm:px-8 py-12">
+  <a href="{{ url_for('admin_clientes') }}" class="text-sm text-sky-700 font-600">&larr; Volver a clientes</a>
+
+  <div class="flex items-start justify-between gap-4 mt-4 mb-8">
+    <div>
+      <h1 class="font-display font-800 text-3xl">{{ cliente.nombre_comercio }}</h1>
+      <p class="text-ink/60 mt-1">{{ cliente.contacto_nombre }} · {{ cliente.email }}</p>
+      <p class="text-ink/60">{{ cliente.telefono or 'sin teléfono' }} · {{ cliente.localidad or 'sin localidad' }}</p>
+      <p class="text-xs text-ink/40 mt-1">Cliente desde {{ cliente.created_at.strftime('%d/%m/%Y') }}</p>
+    </div>
+    <form method="post" action="{{ url_for('admin_toggle_cliente', user_id=cliente.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="text-sm font-600 px-4 py-2 rounded-full {{ 'bg-sky-100 text-sky-700' if cliente.activo else 'bg-red-50 text-red-500' }}">{{ 'Cuenta activa' if cliente.activo else 'Cuenta desactivada' }}</button>
+    </form>
+  </div>
+
+  <div class="border border-sky-100 rounded-2xl p-6 mb-8 flex items-center justify-between">
+    <span class="font-600 text-ink/70">Total histórico comprado</span>
+    <span class="font-display font-800 text-2xl">${{ '{:,.0f}'.format(total_historico) }}</span>
+  </div>
+
+  <h2 class="font-700 mb-4">Historial de pedidos</h2>
+  {% if pedidos %}
+  <div class="space-y-3">
+    {% for o in pedidos %}
+    <a href="{{ url_for('pedido_detalle', order_id=o.id) }}" class="flex items-center justify-between border border-sky-100 rounded-2xl p-4 hover:bg-sky-50">
+      <div>
+        <p class="font-700">Pedido #{{ o.id }}</p>
+        <p class="text-xs text-ink/50">{{ o.created_at.strftime('%d/%m/%Y %H:%M') }} · ${{ '{:,.0f}'.format(o.total) }}</p>
+      </div>
+      <span class="text-xs font-600 px-3 py-1 rounded-full bg-sky-100 text-sky-700 capitalize">{{ o.estado }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-sm text-ink/50">Este cliente todavía no hizo pedidos.</p>
+  {% endif %}
+</div>
+{% endblock %}

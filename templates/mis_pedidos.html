@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Mis pedidos{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Mis pedidos</h1>
+  {% if orders %}
+  <div class="space-y-3">
+    {% for o in orders %}
+    <a href="{{ url_for('pedido_detalle', order_id=o.id) }}" class="flex items-center justify-between border border-sky-100 rounded-2xl p-4 hover:bg-sky-50">
+      <div class="flex items-center gap-2">
+        {% if o.actualizado_sin_ver %}<span class="w-2 h-2 rounded-full bg-wa"></span>{% endif %}
+        <div>
+          <p class="font-700">Pedido #{{ o.id }}</p>
+          <p class="text-xs text-ink/50">{{ o.created_at.strftime('%d/%m/%Y %H:%M') }} · ${{ '{:,.0f}'.format(o.total) }}</p>
+        </div>
+      </div>
+      <span class="text-xs font-600 px-3 py-1 rounded-full bg-sky-100 text-sky-700 capitalize">{{ o.estado }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-ink/60">Todavía no hiciste pedidos.</p>
+  {% endif %}
+</div>
+{% endblock %}

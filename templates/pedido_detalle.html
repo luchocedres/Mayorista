@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Pedido #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-5 sm:px-8 py-12">
+  {% if current_user.is_admin or current_user.is_staff %}
+  <a href="{{ url_for('admin_pedidos') }}" class="text-sm text-sky-700 font-600">&larr; Volver a pedidos</a>
+  <div class="mt-4"></div>
+  {% endif %}
+
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="font-display font-800 text-3xl mb-2">Pedido #{{ order.id }}</h1>
+      <p class="text-sm text-ink/50">{{ order.created_at.strftime('%d/%m/%Y %H:%M') }} · Estado: <span class="capitalize font-600">{{ order.estado }}</span></p>
+      {% if current_user.is_admin or current_user.is_staff %}
+      <p class="text-sm text-ink/50 mt-1">{{ order.user.nombre_comercio }} · {{ order.user.contacto_nombre }} · {{ order.user.telefono or 'sin teléfono' }}</p>
+      {% endif %}
+      {% if order.address %}<p class="text-sm text-ink/50 mt-1">Entregar en: {{ order.address.etiqueta }} — {{ order.address.direccion }}</p>{% endif %}
+    </div>
+    <a href="{{ url_for('remito_pdf', order_id=order.id) }}" class="text-sm text-sky-700 font-600 border border-sky-100 px-4 py-2 rounded-full hover:bg-sky-50">Ver remito PDF</a>
+  </div>
+
+  <div class="border border-sky-100 rounded-2xl p-5 space-y-2 mt-6">
+    {% for it in order.items %}
+    <div class="flex items-center justify-between text-sm">
+      <span>{{ it.cantidad }} x {{ it.product.nombre }}</span>
+      <div class="flex items-center gap-3">
+        {% if it.precio_unitario %}<span class="text-ink/60">${{ '{:,.0f}'.format(it.precio_unitario * it.cantidad) }}</span>{% endif %}
+        {% if (current_user.is_admin or current_user.is_staff) and order.estado not in ['entregado','cancelado'] %}
+        <form method="post" action="{{ url_for('admin_quitar_item', order_id=order.id, item_id=it.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="text-xs text-red-500 font-600">Quitar</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if (current_user.is_admin or current_user.is_staff) and order.estado not in ['entregado','cancelado'] %}
+  <form method="post" action="{{ url_for('admin_agregar_item', order_id=order.id) }}" class="flex flex-wrap gap-2 mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="product_id" class="flex-1 min-w-[180px] border border-sky-100 rounded-xl px-3 py-2 text-sm">
+      {% for p in productos_disponibles %}
+      <option value="{{ p.id }}">{{ p.nombre }} ({{ p.brand.nombre }})</option>
+      {% endfor %}
+    </select>
+    <input type="number" name="cantidad" value="1" min="1" class="w-20 border border-sky-100 rounded-xl px-3 py-2 text-sm">
+    <button class="bg-sky-700 hover:bg-sky-800 text-white text-sm font-600 px-4 py-2 rounded-full">Agregar producto</button>
+  </form>
+  {% endif %}
+
+  <div class="flex justify-between max-w-xs ml-auto mt-5">
+    <span class="font-600 text-ink/70">Total</span>
+    <span class="font-display font-800">${{ '{:,.0f}'.format(order.total) }}</span>
+  </div>
+  {% if order.notas %}<p class="text-sm text-ink/60 mt-4">Notas: {{ order.notas }}</p>{% endif %}
+
+  <div class="flex flex-wrap gap-3 mt-8">
+    {% if not (current_user.is_admin or current_user.is_staff) %}
+    <form method="post" action="{{ url_for('repetir_pedido', order_id=order.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="bg-sky-700 hover:bg-sky-800 text-white font-600 px-6 py-3 rounded-full">Repetir este pedido</button>
+    </form>
+    <a href="{{ wa_estado_link }}" target="_blank" rel="noopener" class="border-2 border-wa text-wa-dark font-600 px-6 py-3 rounded-full hover:bg-wa/10">Escribir por WhatsApp</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

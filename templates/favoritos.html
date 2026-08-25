@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Mis favoritos{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Mis favoritos</h1>
+  {% if productos %}
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% set favoritos_ids = productos | map(attribute='id') | list %}
+    {% for p in productos %}
+    {% include '_producto_card.html' %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-ink/60">Todavía no marcaste productos como favoritos. Tocá la estrella ★ en cualquier producto del <a href="{{ url_for('catalogo') }}" class="text-sky-700 font-600">catálogo</a> para guardarlo acá.</p>
+  {% endif %}
+</div>
+{% endblock %}

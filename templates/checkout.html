@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar pedido{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-6">Confirmar pedido</h1>
+  <div class="border border-sky-100 rounded-2xl p-5 space-y-2 mb-2">
+    {% for it in items %}
+    <div class="flex justify-between text-sm">
+      <span>{{ it.cantidad }} x {{ it.product.nombre }}</span>
+      {% if it.precio_unitario %}<span class="text-ink/60">${{ '{:,.0f}'.format(it.precio_unitario * it.cantidad) }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="flex justify-between max-w-xs ml-auto mb-6">
+    <span class="font-600 text-ink/70">Subtotal estimado</span>
+    <span class="font-display font-800">${{ '{:,.0f}'.format(subtotal) }}</span>
+  </div>
+  <form method="post" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% if direcciones %}
+    <div>
+      <label class="text-sm font-600">Entregar en (opcional)</label>
+      <select name="address_id" class="w-full border border-sky-100 rounded-xl p-3 mt-1.5">
+        <option value="">Sin especificar / coordinar por WhatsApp</option>
+        {% for d in direcciones %}
+        <option value="{{ d.id }}">{{ d.etiqueta }} — {{ d.direccion }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div>
+      <label class="text-sm font-600">Notas para el pedido (opcional)</label>
+      <textarea name="notas" rows="3" class="w-full border border-sky-100 rounded-xl p-3 mt-1.5"></textarea>
+    </div>
+    <button class="bg-wa hover:bg-wa-dark text-white font-600 px-6 py-3.5 rounded-full">Confirmar y enviar por WhatsApp</button>
+  </form>
+</div>
+{% endblock %}

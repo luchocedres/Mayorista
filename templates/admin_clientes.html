@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Admin · Clientes{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Panel de administración</h1>
+  {% include '_admin_nav.html' %}
+
+  <form method="get" class="flex gap-2 mb-6">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nombre de comercio..." class="border border-sky-100 rounded-xl px-3 py-2 text-sm flex-1 max-w-xs">
+    <button class="bg-sky-700 hover:bg-sky-800 text-white text-sm font-600 px-4 py-2 rounded-full">Buscar</button>
+    {% if q %}<a href="{{ url_for('admin_clientes') }}" class="text-sm text-ink/50 self-center">Limpiar</a>{% endif %}
+  </form>
+
+  <div class="space-y-2">
+    {% for cliente in clientes %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border border-sky-100 rounded-xl p-4">
+      <a href="{{ url_for('admin_cliente_detalle', user_id=cliente.id) }}" class="flex-1 min-w-[200px] hover:underline">
+        <p class="font-700">{{ cliente.nombre_comercio }}
+          {% if not cliente.activo %}<span class="text-xs font-600 text-red-500 ml-1">(desactivado)</span>{% endif %}
+        </p>
+        <p class="text-xs text-ink/50">{{ cliente.contacto_nombre }} · {{ cliente.email }} · {{ cliente.telefono or 'sin teléfono' }} · {{ cliente.localidad or 'sin localidad' }}</p>
+      </a>
+      <div class="text-right text-sm">
+        <p class="font-600">{{ pedidos_por_cliente[cliente.id].cantidad }} pedido(s)</p>
+        <p class="text-ink/50">${{ '{:,.0f}'.format(pedidos_por_cliente[cliente.id].total) }}</p>
+      </div>
+      <form method="post" action="{{ url_for('admin_toggle_cliente', user_id=cliente.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="text-xs font-600 px-3 py-1.5 rounded-full {{ 'bg-sky-100 text-sky-700' if cliente.activo else 'bg-red-50 text-red-500' }}">{{ 'Activo' if cliente.activo else 'Desactivado' }}</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="text-sm text-ink/50">No hay clientes que coincidan con la búsqueda.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

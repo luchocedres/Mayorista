@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Pedido confirmado{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto px-5 sm:px-8 py-16 text-center">
+  <h1 class="font-display font-800 text-3xl">¡Pedido #{{ order.id }} registrado!</h1>
+  <p class="text-ink/65 mt-4">Quedó guardado en tu historial. Ahora enviá el resumen por WhatsApp para que confirmemos precio y entrega.</p>
+  <a href="{{ wa_link }}" target="_blank" rel="noopener" class="inline-block mt-8 bg-wa hover:bg-wa-dark text-white font-600 px-7 py-4 rounded-full">Enviar por WhatsApp</a>
+  <p class="mt-6"><a href="{{ url_for('mis_pedidos') }}" class="text-sky-700 font-600">Ver mis pedidos</a></p>
+</div>
+{% endblock %}

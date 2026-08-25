@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Distribuidora mayorista de papel y limpieza en Gualeguaychú{% endblock %}
+{% block content %}
+<section class="bg-gradient-to-b from-sky-50 to-paper py-16">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 grid md:grid-cols-2 gap-10 items-center">
+    <div>
+      <span class="inline-block text-xs font-700 tracking-wide uppercase text-sky-700 bg-sky-100 px-3 py-1.5 rounded-full">Mayorista en Gualeguaychú y zona</span>
+      <h1 class="font-display font-800 text-4xl sm:text-5xl leading-tight mt-5">Tu proveedor mayorista de papel y descartables</h1>
+      <p class="text-ink/70 text-lg mt-5 max-w-md">Abastecemos comercios con papel higiénico, servilletas y artículos de limpieza al por mayor. Nuestra marca estrella es <strong class="text-sky-700">New Pel</strong>, y también manejamos otras marcas reconocidas del rubro.</p>
+      <div class="flex flex-wrap gap-3 mt-8">
+        <a href="{{ url_for('catalogo') }}" class="bg-sky-700 hover:bg-sky-800 text-white font-600 px-6 py-3.5 rounded-full">Ver catálogo mayorista</a>
+        <a href="{{ wa_link }}" target="_blank" rel="noopener" class="border-2 border-wa text-wa-dark font-600 px-6 py-3.5 rounded-full hover:bg-wa/10">Consultar por WhatsApp</a>
+      </div>
+    </div>
+    <div class="flex justify-center md:justify-end">
+      <svg viewBox="0 0 40 40" width="220" height="220"><circle cx="20" cy="20" r="18" fill="#0E7490"/><circle cx="20" cy="20" r="12" fill="#3AB6D9"/><circle cx="20" cy="20" r="5.5" fill="#F6FBFC"/></svg>
+    </div>
+  </div>
+  <div class="perf-divider mt-14"></div>
+</section>
+
+{% if ofertas %}
+<section class="py-16 bg-red-50/40">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <h2 class="font-display font-800 text-3xl text-center mb-8">Ofertas de la semana</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for p in ofertas %}
+      <div class="bg-white border border-red-100 rounded-2xl p-6">
+        <span class="text-[10px] bg-red-50 text-red-600 font-700 px-2 py-1 rounded-full">Oferta</span>
+        <h3 class="font-700 mt-2">{{ p.nombre }}</h3>
+        <p class="text-sm text-ink/60 mt-1">{{ p.brand.nombre }} · {{ p.unidad_venta }}</p>
+        <p class="mt-3"><span class="text-sm text-ink/40 line-through">${{ '{:,.0f}'.format(p.precio) }}</span> <span class="font-display font-800 text-xl text-red-600">${{ '{:,.0f}'.format(p.precio_oferta) }}</span></p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if destacados %}
+<section class="py-16">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <h2 class="font-display font-800 text-3xl text-center mb-8">Destacados</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for p in destacados %}
+      <div class="border border-sky-100 rounded-2xl p-6">
+        <span class="text-[10px] bg-sky-50 text-sky-700 font-700 px-2 py-1 rounded-full">Destacado</span>
+        <h3 class="font-700 mt-2">{{ p.nombre }}</h3>
+        <p class="text-sm text-ink/60 mt-1">{{ p.brand.nombre }} · {{ p.unidad_venta }}</p>
+        {% if p.precio %}<p class="font-display font-800 text-xl mt-3">${{ '{:,.0f}'.format(p.precio) }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="py-16 bg-sky-50">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <h2 class="font-display font-800 text-3xl text-center">Marca estrella</h2>
+    {% for marca in marcas_destacadas %}
+    <div class="mt-8 text-center max-w-2xl mx-auto">
+      <h3 class="font-display font-700 text-2xl text-sky-700">{{ marca.nombre }}</h3>
+      <p class="text-ink/65 mt-2">{{ marca.descripcion }}</p>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-6 mt-8">
+      {% for p in marca.products %}
+      <div class="bg-cream rounded-2xl p-6">
+        <h4 class="font-700">{{ p.nombre }}</h4>
+        <p class="text-sm text-ink/60 mt-1.5">{{ p.descripcion }}</p>
+        <div class="flex items-center justify-between mt-3">
+          <p class="text-xs text-sky-700 font-600">{{ p.unidad_venta }}</p>
+          {% if p.precio %}<p class="font-display font-800">${{ '{:,.0f}'.format(p.precio) }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    <h2 class="font-display font-800 text-3xl text-center mt-16">También manejamos</h2>
+    <div class="grid sm:grid-cols-3 gap-6 mt-8">
+      {% for marca in otras_marcas %}
+      <div class="border border-sky-100 rounded-2xl p-6 text-center">
+        <h4 class="font-700">{{ marca.nombre }}</h4>
+        <p class="text-sm text-ink/60 mt-1.5">{{ marca.descripcion }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="bg-sky-700 text-white py-16 text-center">
+  <h2 class="font-display font-800 text-3xl">¿Sos comerciante y querés precios mayoristas?</h2>
+  <a href="{{ url_for('registro') }}" class="inline-block mt-6 bg-white text-sky-700 font-700 px-7 py-3.5 rounded-full">Crear cuenta mayorista</a>
+</section>
+{% endblock %}

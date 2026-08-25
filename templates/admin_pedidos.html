@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Admin · Pedidos{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Panel de administración</h1>
+  {% include '_admin_nav.html' %}
+
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <form method="get" class="flex flex-wrap gap-2">
+      <input type="text" name="q" value="{{ q }}" placeholder="Buscar por comercio..." class="border border-sky-100 rounded-xl px-3 py-2 text-sm">
+      <select name="estado" class="border border-sky-100 rounded-xl px-3 py-2 text-sm">
+        <option value="">Todos los estados</option>
+        {% for e in ['pendiente','confirmado','entregado','cancelado'] %}
+        <option value="{{ e }}" {{ 'selected' if estado==e else '' }}>{{ e|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <button class="bg-sky-700 hover:bg-sky-800 text-white text-sm font-600 px-4 py-2 rounded-full">Filtrar</button>
+      {% if q or estado %}<a href="{{ url_for('admin_pedidos') }}" class="text-sm text-ink/50 self-center">Limpiar</a>{% endif %}
+    </form>
+    <a href="{{ url_for('admin_exportar_pedidos') }}" class="text-sm font-600 border border-sky-100 px-4 py-2 rounded-full hover:bg-sky-50">Exportar a Excel</a>
+  </div>
+
+  <div class="space-y-3">
+    {% for o in orders %}
+    <div class="border border-sky-100 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-700">Pedido #{{ o.id }} — {{ o.user.nombre_comercio }}</p>
+        <p class="text-xs text-ink/50">{{ o.created_at.strftime('%d/%m/%Y %H:%M') }} · {{ o.user.telefono }} · ${{ '{:,.0f}'.format(o.total) }}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <form method="post" action="{{ url_for('admin_actualizar_estado', order_id=o.id) }}" class="flex items-center gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="estado" class="border border-sky-100 rounded-lg px-2 py-1.5 text-sm">
+            {% for e in ['pendiente','confirmado','entregado','cancelado'] %}
+            <option value="{{ e }}" {{ 'selected' if o.estado==e else '' }}>{{ e }}</option>
+            {% endfor %}
+          </select>
+          <button class="text-sky-700 text-sm font-600">Guardar</button>
+        </form>
+        <a href="{{ url_for('pedido_detalle', order_id=o.id) }}" class="text-sm text-ink/50">Ver / editar</a>
+        <a href="{{ url_for('remito_pdf', order_id=o.id) }}" class="text-sm text-sky-700 font-600">Remito PDF</a>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-sm text-ink/50">No hay pedidos que coincidan con el filtro.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

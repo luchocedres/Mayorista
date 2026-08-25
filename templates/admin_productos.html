@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Admin · Productos{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-8">Panel de administración</h1>
+  {% include '_admin_nav.html' %}
+
+  <form method="post" enctype="multipart/form-data" class="border border-sky-100 rounded-2xl p-5 mb-10 space-y-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="font-700">Agregar producto</h2>
+    <select name="brand_id" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+      {% for m in marcas %}<option value="{{ m.id }}">{{ m.nombre }}</option>{% endfor %}
+    </select>
+    <input type="text" name="nombre" placeholder="Nombre del producto" required class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="text" name="descripcion" placeholder="Descripción breve" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <input type="text" name="categoria" placeholder="Categoría (ej: Papel higiénico, Servilletas, Limpieza)" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    <div class="grid sm:grid-cols-2 gap-3">
+      <input type="text" name="unidad_venta" placeholder="Unidad de venta (ej: Bulto x 48)" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+      <input type="number" step="0.01" name="precio" placeholder="Precio (dejar vacío = a consultar)" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+    </div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <input type="number" name="cantidad_minima" placeholder="Cantidad mínima de compra" value="1" min="1" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+      <select name="stock_estado" class="w-full border border-sky-100 rounded-xl px-4 py-2.5">
+        <option value="disponible">Disponible</option>
+        <option value="a_consultar">A consultar</option>
+        <option value="sin_stock">Sin stock</option>
+      </select>
+    </div>
+    <div>
+      <label class="text-sm font-600 block mb-1">Foto del producto (opcional)</label>
+      <input type="file" name="imagen_archivo" accept="image/png,image/jpeg,image/webp,image/gif" class="w-full border border-sky-100 rounded-xl px-4 py-2.5 text-sm">
+      <p class="text-xs text-ink/40 mt-1">O pegá una URL de imagen en vez de subir un archivo:</p>
+      <input type="text" name="imagen_url" placeholder="https://..." class="w-full border border-sky-100 rounded-xl px-4 py-2.5 mt-1">
+    </div>
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="destacado"> Mostrar en la sección "Destacados" de la home</label>
+    <button class="bg-sky-700 hover:bg-sky-800 text-white font-600 px-5 py-2.5 rounded-full">Agregar</button>
+  </form>
+
+  <form method="get" class="flex gap-2 mb-4">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar producto..." class="border border-sky-100 rounded-xl px-3 py-2 text-sm">
+    <button class="bg-sky-700 hover:bg-sky-800 text-white text-sm font-600 px-4 py-2 rounded-full">Buscar</button>
+    {% if q %}<a href="{{ url_for('admin_productos') }}" class="text-sm text-ink/50 self-center">Limpiar</a>{% endif %}
+  </form>
+
+  <div class="space-y-2">
+    {% for p in productos %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border border-sky-100 rounded-xl p-3">
+      <div>
+        <p class="font-600">{{ p.nombre }} <span class="text-xs text-ink/40">({{ p.brand.nombre }})</span>
+          {% if p.en_oferta %}<span class="text-[10px] bg-red-50 text-red-600 font-700 px-2 py-0.5 rounded-full ml-1">Oferta</span>{% endif %}
+          {% if p.destacado %}<span class="text-[10px] bg-sky-50 text-sky-700 font-700 px-2 py-0.5 rounded-full ml-1">Destacado</span>{% endif %}
+        </p>
+        <p class="text-xs text-ink/50">{{ p.unidad_venta }}{% if p.precio %} · ${{ '{:,.0f}'.format(p.precio) }}{% endif %} · mín. {{ p.cantidad_minima }}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('admin_editar_producto', product_id=p.id) }}" class="text-xs font-600 text-sky-700 px-3 py-1.5">Editar</a>
+        <form method="post" action="{{ url_for('admin_toggle_producto', product_id=p.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="text-xs font-600 px-3 py-1.5 rounded-full {{ 'bg-sky-100 text-sky-700' if p.activo else 'bg-red-50 text-red-500' }}">{{ 'Activo' if p.activo else 'Inactivo' }}</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_eliminar_producto', product_id=p.id) }}" onsubmit="return confirm('¿Eliminar este producto?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="text-xs font-600 text-red-500 px-3 py-1.5">Eliminar</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-sm text-ink/50">No hay productos que coincidan con la búsqueda.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

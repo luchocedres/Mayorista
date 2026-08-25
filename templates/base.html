@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Distribuidora mayorista de papel y limpieza{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        ink:'#0B2B36', paper:'#F6FBFC',
+        sky:{50:'#EFF9FC',100:'#DCF1F7',300:'#8FD9EC',500:'#3AB6D9',600:'#1C93B8',700:'#0E7490',800:'#0B5A72'},
+        wa:{DEFAULT:'#25D366',dark:'#128C4A'}, cream:'#FBF4E4'
+      },
+      fontFamily: { display:['Sora','sans-serif'], body:['Inter','sans-serif'] }
+    }}
+  }
+</script>
+<style>
+  body{ font-family:'Inter',sans-serif; background:#F6FBFC; color:#0B2B36; }
+  h1,h2,h3,.font-display{ font-family:'Sora',sans-serif; }
+  .perf-divider{ height:16px; background-image:radial-gradient(circle, rgba(14,116,144,0.28) 2.5px, transparent 2.6px); background-size:16px 16px; background-position:center; }
+</style>
+</head>
+<body class="bg-paper text-ink antialiased min-h-screen flex flex-col">
+
+<header class="border-b border-sky-100 bg-white/90 backdrop-blur sticky top-0 z-40">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+    <a href="{{ url_for('index') }}" class="flex items-center gap-2 font-display font-800 shrink-0">
+      <svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#0E7490"/><circle cx="20" cy="20" r="12.5" fill="#3AB6D9"/><circle cx="20" cy="20" r="6.5" fill="#F6FBFC"/></svg>
+      <span class="hidden sm:inline">Distribuidora <span class="text-sky-700">mayorista</span></span>
+    </a>
+    <nav class="flex items-center gap-4 sm:gap-5 text-sm font-medium overflow-x-auto">
+      <a href="{{ url_for('catalogo') }}" class="hover:text-sky-700 whitespace-nowrap">Catálogo</a>
+      <a href="{{ url_for('carrito') }}" class="relative hover:text-sky-700 whitespace-nowrap">
+        Pedido
+        {% if cart_count %}<span class="absolute -top-2 -right-3 bg-wa text-white text-[10px] font-700 w-4 h-4 rounded-full flex items-center justify-center">{{ cart_count }}</span>{% endif %}
+      </a>
+      {% if current_user.is_authenticated %}
+        {% if not current_user.is_admin and not current_user.is_staff %}
+        <a href="{{ url_for('favoritos') }}" class="hover:text-sky-700 whitespace-nowrap">Favoritos</a>
+        <a href="{{ url_for('mis_pedidos') }}" class="hover:text-sky-700 whitespace-nowrap">Mis pedidos</a>
+        <a href="{{ url_for('mi_cuenta') }}" class="hover:text-sky-700 whitespace-nowrap">Mi cuenta</a>
+        {% endif %}
+        {% if current_user.is_admin or current_user.is_staff %}<a href="{{ url_for('admin_dashboard') }}" class="relative hover:text-sky-700 whitespace-nowrap">Panel{% if pendientes_admin %}<span class="absolute -top-2 -right-3 bg-red-500 text-white text-[10px] font-700 w-4 h-4 rounded-full flex items-center justify-center">{{ pendientes_admin }}</span>{% endif %}</a>{% endif %}
+        <a href="{{ url_for('salir') }}" class="text-ink/50 hover:text-ink whitespace-nowrap">Salir</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="hover:text-sky-700 whitespace-nowrap">Ingresar</a>
+        <a href="{{ url_for('registro') }}" class="bg-sky-700 text-white px-4 py-2 rounded-full hover:bg-sky-800 whitespace-nowrap">Crear cuenta</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 mt-4 space-y-2">
+      {% for category, msg in messages %}
+        <div class="text-sm px-4 py-2.5 rounded-xl {{ 'bg-sky-50 text-sky-800' if category=='ok' else 'bg-red-50 text-red-700' }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="flex-1">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="bg-ink text-white/70 py-8 mt-10">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+    <span>Distribuidora mayorista · Gualeguaychú, Entre Ríos</span>
+    <span class="text-white/40">Desarrollado por Luvox</span>
+  </div>
+</footer>
+
+</body>
+</html>

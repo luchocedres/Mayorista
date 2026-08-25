@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo mayorista{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+  <h1 class="font-display font-800 text-3xl mb-6">Catálogo</h1>
+
+  <form method="get" class="flex flex-wrap gap-3 mb-10">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar producto..." class="flex-1 min-w-[180px] border border-sky-100 rounded-xl px-4 py-2.5 text-sm">
+    <select name="marca" class="border border-sky-100 rounded-xl px-4 py-2.5 text-sm">
+      <option value="">Todas las marcas</option>
+      {% for m in marcas %}
+      <option value="{{ m.id }}" {{ 'selected' if marca_id==m.id else '' }}>{{ m.nombre }}</option>
+      {% endfor %}
+    </select>
+    {% if categorias %}
+    <select name="categoria" class="border border-sky-100 rounded-xl px-4 py-2.5 text-sm">
+      <option value="">Todas las categorías</option>
+      {% for cat in categorias %}
+      <option value="{{ cat }}" {{ 'selected' if categoria==cat else '' }}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+    <select name="orden" class="border border-sky-100 rounded-xl px-4 py-2.5 text-sm">
+      <option value="">Agrupado por marca</option>
+      <option value="precio_asc" {{ 'selected' if orden=='precio_asc' else '' }}>Precio: menor a mayor</option>
+      <option value="precio_desc" {{ 'selected' if orden=='precio_desc' else '' }}>Precio: mayor a menor</option>
+      <option value="mas_pedidos" {{ 'selected' if orden=='mas_pedidos' else '' }}>Más pedidos</option>
+    </select>
+    <button class="bg-sky-700 hover:bg-sky-800 text-white text-sm font-600 px-5 py-2.5 rounded-full">Buscar</button>
+    {% if q or marca_id or categoria or orden %}<a href="{{ url_for('catalogo') }}" class="text-sm text-ink/50 self-center">Limpiar</a>{% endif %}
+  </form>
+
+  {% if productos_ordenados is not none %}
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for p in productos_ordenados %}
+    {% include '_producto_card.html' %}
+    {% else %}
+    <p class="text-sm text-ink/50">No hay productos que coincidan con la búsqueda.</p>
+    {% endfor %}
+  </div>
+  {% else %}
+    {% for marca in marcas %}
+    {% set productos_marca = marca.products | selectattr('activo') | selectattr('id', 'in', productos_filtrados) | list %}
+    {% if productos_marca %}
+    <div class="mb-12">
+      <h2 class="font-display font-700 text-xl mb-4 flex items-center gap-2">
+        {{ marca.nombre }}
+        {% if marca.destacada %}<span class="text-xs bg-sky-100 text-sky-700 px-2 py-1 rounded-full">Marca estrella</span>{% endif %}
+      </h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for p in productos_marca %}
+        {% include '_producto_card.html' %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}
